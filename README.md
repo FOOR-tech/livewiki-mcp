@@ -85,6 +85,37 @@ Generate a token in your <a href="https://livewiki.foor.tech/" target="_blank" r
 
 ---
 
+## Streamable HTTP
+
+`npx @foor.tech/livewiki-mcp` stays a stdio server. For a hosted endpoint (what [mcptry](https://mcptry.com/methodology) can score), start the stateless Streamable HTTP transport:
+
+```bash
+LIVEWIKI_API_URL=https://livewiki-api.foor.tech \
+LIVEWIKI_ALLOWED_ORIGINS=https://livewiki.foor.tech \
+LIVEWIKI_HTTP_HOST=127.0.0.1 \
+LIVEWIKI_HTTP_PORT=8787 \
+npx -y @foor.tech/livewiki-mcp --http
+```
+
+The process listens on `http://127.0.0.1:8787/mcp`. Bind `LIVEWIKI_HTTP_HOST=0.0.0.0` only behind a reverse proxy. Installing this package does not publish `https://livewiki-api.foor.tech/mcp`; that host still has to route `/mcp` at the API.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `LIVEWIKI_HTTP_HOST` | `127.0.0.1` | Bind address. Localhost unless a proxy terminates traffic. |
+| `LIVEWIKI_HTTP_PORT` | `8787` | Bind port. |
+| `LIVEWIKI_HTTP_PATH` | `/mcp` | MCP endpoint path. |
+| `LIVEWIKI_ALLOWED_ORIGINS` | empty | Browser `Origin` values allowed to call the endpoint. A missing `Origin` is allowed. Any other `Origin` is rejected. |
+| `LIVEWIKI_ALLOWED_HOSTS` | empty | Optional `Host` allowlist. Empty allows any host. |
+| `LIVEWIKI_TRUST_PROXY` | off | When `true`, rate limits use the first `X-Forwarded-For` address. Leave off unless the proxy is yours. |
+| `LIVEWIKI_RATE_LIMIT_BURST` | `30` | Token-bucket size per client IP for unauthenticated methods. |
+| `LIVEWIKI_RATE_LIMIT_RPS` | `5` | Tokens added per second. `0` disables refill. |
+
+`initialize`, `notifications/initialized`, `ping`, and `tools/list` need no credential. Their bodies are a fixed catalog: no workspace slug, name, or count, and they do not call the API. `tools/call` and every other method require `Authorization: Bearer <token>`. On a multi-tenant deployment, also send `X-LiveWiki-Tenant: <slug>`. Do not set `LIVEWIKI_API_TOKEN` on the hosted process (it is ignored) and do not set `LIVEWIKI_TENANT` unless the process serves one workspace.
+
+A tool call without a bearer token gets HTTP 401 and `WWW-Authenticate: Bearer realm="livewiki-mcp"`. The token is forwarded only to `LIVEWIKI_API_URL` and is not written to logs or responses.
+
+---
+
 ## Wire it into your editor
 
 ### Claude Code
@@ -212,7 +243,7 @@ npm run build
 LIVEWIKI_API_URL=… LIVEWIKI_TENANT=… LIVEWIKI_API_TOKEN=… node dist/cli.js
 ```
 
-The server speaks MCP over stdio. For an interactive sanity check, point an MCP inspector at it.
+The default server speaks MCP over stdio. `--http` (or `LIVEWIKI_TRANSPORT=http`) speaks stateless Streamable HTTP on `/mcp`. `npm test` runs the stdio and HTTP checks.
 
 ---
 
