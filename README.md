@@ -1,5 +1,7 @@
 # @foor.tech/livewiki-mcp
 
+[![LiveWiki MCP server](https://glama.ai/mcp/servers/FOOR-tech/livewiki-mcp/badges/score.svg)](https://glama.ai/mcp/servers/FOOR-tech/livewiki-mcp)
+
 **<a href="https://livewiki.foor.tech/" target="_blank" rel="noopener">LiveWiki</a>** over **MCP** — turn your team's knowledge base into a pluggable tool for any MCP-capable AI client (Claude Code, OpenAI Codex, Cursor, Zed, GitHub Copilot, …).
 
 One index, many clients. Your AI tools query the same authoritative wiki your team already edits.
